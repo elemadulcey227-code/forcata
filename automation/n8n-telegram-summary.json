@@ -1,0 +1,60 @@
+{
+  "name": "ForCata - Resumen a Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "forcata-cita",
+        "responseMode": "lastNode",
+        "responseData": "noData",
+        "options": {}
+      },
+      "id": "1f7c1a4e-8f7a-4f7e-9a5d-6f0e3b2c9d10",
+      "name": "Webhook ForCata",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-280, 0],
+      "webhookId": "8f3a4d1e-6c2b-4f7a-9d5e-1b2c3d4e5f60"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "REEMPLAZA_CON_TU_CHAT_ID",
+        "text": "=💗 *Cata dijo que SÍ* 💗\n\n📅 *Fecha y hora:* {{ $json.body.fecha_hora }}\n🍽️ *Comida:* {{ $json.body.comida }}\n🏋️ *Entrena:* {{ $json.body.entrena }}\n💪 *Rutina:* {{ $json.body.rutina }}",
+        "additionalFields": {
+          "parse_mode": "Markdown",
+          "appendAttribution": false
+        }
+      },
+      "id": "3c9e3c6a-0b9c-4b9f-9c7f-8b2a5d4e1f32",
+      "name": "Enviar resumen por Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [-40, 0]
+    }
+  ],
+  "connections": {
+    "Webhook ForCata": {
+      "main": [
+        [
+          {
+            "node": "Enviar resumen por Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6a9f3d2b-4c5e-4d7f-8a8b-3c2d1e0f9a81",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {},
+  "tags": []
+}
