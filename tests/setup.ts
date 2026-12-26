@@ -10,7 +10,7 @@ if (typeof window !== 'undefined') {
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
       value: (query: string) => ({
-        matches: false,
+        matches: query.includes('prefers-reduced-motion'),
         media: query,
         onchange: null,
         addListener: () => undefined,

@@ -8,7 +8,7 @@
 | Styling | Tailwind CSS v4 (`@tailwindcss/vite`, tokens in `src/index.css`) |
 | Motion | `motion/react` (Motion) |
 | Fonts | `@fontsource-variable/fraunces`, `@fontsource-variable/plus-jakarta-sans` |
-| Tests | Vitest 5, Testing Library, jsdom, user-event — 71 tests |
+| Tests | Vitest 5, Testing Library, jsdom, user-event — 72 tests |
 | Backend | Self-contained Vercel Function at `api/notify.ts` (Node 24) |
 | Automation | n8n Webhook → Telegram |
 | Hosting | Vercel project `emma-18ba/forcata` → https://forcata.vercel.app |
@@ -44,6 +44,7 @@ src/
   application/
     notifier.ts                       HttpNotificationTransport, AppointmentNotifier
   components/
+    LetterModal.tsx                   Envelope + original letter modal, portaled above the evader
     TimePicker.tsx                    Compact Apple-style time row: native hour/minute/period selects
     ui/                               Button, Logo, BackgroundDecor, motion helpers, CelebrationConfetti
     icons/                            HeartIcons, FoodArt, InvitationHeart, RoutineIcon

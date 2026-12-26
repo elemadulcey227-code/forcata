@@ -13,7 +13,7 @@ A mobile-first single-page site that lets Cata say yes to a date, choose when an
 
 ## Scope
 
-**In scope:** one linear invitation flow, a gradual evasive "No" button, date/time selection, food selection, optional training prompt with four A/B routines, final plan screen, notification delivery with retry, n8n workflow artifact, Vercel deployment.
+**In scope:** an opening envelope-and-letter modal, one linear invitation flow, a gradual evasive "No" button, date/time selection, food selection, optional training prompt with four A/B routines, final plan screen, notification delivery with retry, n8n workflow artifact, Vercel deployment.
 
 **Out of scope:** user accounts, editing answers after confirmation, multiple recipients, payments, maps integration, arbitrary user-typed messages, viewing past responses in the app.
 
@@ -21,8 +21,9 @@ A mobile-first single-page site that lets Cata say yes to a date, choose when an
 
 | ID | Requirement |
 |----|-------------|
+| FR-0 | On every entry, a modal above the blurred invitation shows an animated pink envelope sealed with a heart and labeled "Para Catalina" / "Toca para abrir". Activating it opens the flap and reveals the original letter (full text from the brief, ending with signature "Emmanuel" and no trailing quote) inside a scrollable paper card. "Abrir la invitación", the inline `https://forcata.vercel.app/` link, the close button, or Esc closes the modal and leaves the invitation ready. The modal is portaled above the evader button, traps focus, and locks background scroll. |
 | FR-1 | The first screen asks only "¿Te gustaría salir conmigo?" with a **Sí** button (heart icon) and a **No** button (broken-heart icon). No eyebrow, subtitle, step indicator, or progress guide is shown. **Sí** and **No** start directly beside each other at the same size, height, and spacing (16 px desktop, 12 px mobile). |
-| FR-2 | The No button stays still while Cata interacts with Sí or the rest of the page. When the pointer reaches within 8 px of No, presses it, focuses it, or tries to activate it, the button glides away smoothly over ~0.65 s instead of jumping. It stays inside the viewport, avoids covering Sí when possible, and never advances the flow. After the first dodge, the caption "El “No” se escapa solito." appears. |
+| FR-2 | The No button stays still while Cata interacts with Sí, the letter modal, or the rest of the page. It is not rendered while the letter is open and mounts at its home slot beside Sí once the letter closes. With a mouse, when the pointer reaches within 8 px of No it glides away smoothly; on touch devices, scrolling or swiping near No never moves it — only an actual press/tap on No (or click/focus/keyboard activation) triggers the glide. It stays inside the viewport, avoids covering Sí when possible, and never advances the flow. After the first dodge, the caption "El “No” se escapa solito." appears. |
 | FR-3 | Pressing Sí advances to a confirmation screen containing only the 😭 emoji illustration, "¿De verdad dijiste que sí?", and the button "Obvio sí" centered under the heading. No eyebrow or subtitle. |
 | FR-4 | "Obvio sí" advances to "¿Cuándo tienes tiempo libre?" with the intentional line "Tú eliges el día y la hora; yo me encargo del resto.", a centered `Día` field (compact Spanish date `19 dic 2026` / "Elige un día" over a transparent native date input for the OS picker), and one compact `Hora` row with three native selects (hour 1–12, minutes every 5 from 00–55, `a. m./p. m.`) prefilled at `7:00 p. m.`, plus primary CTA "Elegir comida". The day is required and past dates are rejected using the visitor's local day. When the date is valid, a slim inline preview shows the long Spanish date and 12-hour time, updating live with the time selects. |
 | FR-5 | Continuing advances to "¿Qué vamos a comer?" with the line "Tú eliges; yo invito." and colored illustrated options: Pizza, Sushi, Burgers, Tacos, Típico. Cards show only the icon and the food name — no descriptions or taglines. Exactly one option can be selected; the primary button is disabled with label "Elige una comida" until then, and becomes "Seguir con {label}" once selected. |
@@ -101,6 +102,9 @@ A mobile-first single-page site that lets Cata say yes to a date, choose when an
 
 ## Acceptance criteria
 
+- [ ] Given a first visit, then the envelope letter modal is shown above the blurred invitation with focus on the envelope, the "No" button is not rendered, and after closing the letter No appears exactly beside Sí, same size, without having moved.
+- [ ] Given the invitation on a touch device, when a touch pointer moves near No without pressing it, then No does not move; pressing/tapping No triggers the glide and the invitation remains.
+- [ ] Given the envelope is activated, then the flap opens and the letter displays the complete original message with signature "Emmanuel" (no trailing quote); any close/continue path reveals the invitation.
 - [ ] Given the first screen, then only the question and the Sí/No buttons are shown; Sí and No are adjacent and the same size.
 - [ ] Given the pointer hovers Sí or elsewhere, then No does not move.
 - [ ] Given the pointer reaches No, presses it, focuses it, or tries to click/tap it, then it glides smoothly away and the screen remains on the invitation.

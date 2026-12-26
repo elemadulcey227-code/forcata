@@ -1,6 +1,7 @@
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { notifier, type DeliveryStatus } from './application/notifier';
+import { LetterModal } from './components/LetterModal';
 import { TrainingPromptModal } from './components/TrainingPromptModal';
 import { ConfirmScreen } from './components/screens/ConfirmScreen';
 import { FinalScreen } from './components/screens/FinalScreen';
@@ -61,6 +62,7 @@ function buildValidAnswers(
 export default function App() {
   const [screen, setScreen] = useState<Screen>('invite');
   const [draft, setDraft] = useState<Draft>(INITIAL_DRAFT);
+  const [letterOpen, setLetterOpen] = useState(true);
   const [trainingPromptOpen, setTrainingPromptOpen] = useState(false);
   const [summary, setSummary] = useState<AppointmentSummary | null>(null);
   const [deliveryStatus, setDeliveryStatus] = useState<DeliveryStatus>('idle');
@@ -163,7 +165,9 @@ export default function App() {
   let content: ReactNode;
   switch (screen) {
     case 'invite':
-      content = <InviteScreen key="invite" onYes={handleInviteYes} />;
+      content = (
+        <InviteScreen key="invite" onYes={handleInviteYes} evaderActive={!letterOpen} />
+      );
       break;
     case 'confirm':
       content = <ConfirmScreen key="confirm" onContinue={handleConfirm} />;
@@ -240,6 +244,8 @@ export default function App() {
         <footer className="relative z-10 px-4 pb-4 pt-1 text-center text-[10px] font-semibold text-muted sm:pb-5 sm:text-[11px]">
           <BrandFooterMark />
         </footer>
+
+        <LetterModal open={letterOpen} onClose={() => setLetterOpen(false)} />
 
         <TrainingPromptModal
           open={trainingPromptOpen}

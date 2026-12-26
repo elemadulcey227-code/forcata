@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { EvaderButton } from '../EvaderButton';
 import { HeartIcon } from '../icons/HeartIcons';
 import { InvitationHeart } from '../icons/InvitationHeart';
@@ -8,14 +8,21 @@ import { screenVariants } from '../ui/motion';
 
 export interface InviteScreenProps {
   readonly onYes: () => void;
+  readonly evaderActive?: boolean;
 }
 
 const BUTTON_WIDTH_CLASSES = 'min-w-[8.5rem] sm:min-w-[10rem]';
 
-export function InviteScreen({ onYes }: InviteScreenProps) {
+export function InviteScreen({ onYes, evaderActive = true }: InviteScreenProps) {
   const [dodges, setDodges] = useState(0);
   const yesRef = useRef<HTMLButtonElement>(null);
   const handleDodge = useCallback((count: number) => setDodges(count), []);
+
+  useEffect(() => {
+    if (!evaderActive) {
+      setDodges(0);
+    }
+  }, [evaderActive]);
 
   return (
     <motion.section
@@ -78,7 +85,7 @@ export function InviteScreen({ onYes }: InviteScreenProps) {
               Sí
               <HeartIcon className="h-5 w-5 text-white" />
             </Button>
-            <EvaderButton avoidRef={yesRef} onDodge={handleDodge} />
+            <EvaderButton active={evaderActive} avoidRef={yesRef} onDodge={handleDodge} />
           </div>
 
           <div
@@ -86,7 +93,7 @@ export function InviteScreen({ onYes }: InviteScreenProps) {
             aria-live="polite"
           >
             <AnimatePresence>
-              {dodges > 0 ? (
+              {evaderActive && dodges > 0 ? (
                 <motion.p
                   key="evader-caption"
                   initial={{ opacity: 0, y: 5 }}

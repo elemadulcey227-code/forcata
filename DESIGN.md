@@ -83,8 +83,9 @@ Mobile stacks these grids into a single centered column. Page shell: logo-only h
 
 ### Evasive "No" button
 
-- **Start state:** No sits directly beside Sí, same width, height, padding, text size, icon size, and 16 px gap on desktop (12 px mobile). Both use the same `md` button metrics; each is 160 px wide × 56 px on desktop and 136 px × 52 px on mobile.
-- **Trigger:** only when the pointer comes within 8 px of the No rectangle or enters/presses/focuses it. Hovering Sí does **not** move No.
+- **Start state:** No sits directly beside Sí, same width, height, padding, text size, icon size, and 16 px gap on desktop (12 px mobile). Both use the same `md` button metrics; each is 160 px × 56 px on desktop and 136 px × 52 px on mobile.
+- **Inert behind the letter:** While the opening letter modal is open, the evader portal is not rendered and its listeners are off. When the letter closes, the button mounts/resets at its home placeholder beside Sí. It never moves behind an overlay.
+- **Trigger:** for a mouse, only when the pointer comes within 8 px of the No rectangle or enters/presses it. For touch/pen, proximity `pointermove` is ignored (scrolling near No does nothing); it only moves when she actually presses/clicks No (`pointerdown`/`click`). Hovering Sí does **not** move No. Keyboard focus/Enter/Space also triggers a dodge.
 - **Target:** when triggered, `EvasionEngine.escape()` sends the button to a target center 250 px from the pointer in the away direction, choosing the least-angular candidate that stays ≥ 20 px inside the viewport and avoids the Sí button when possible.
 - **Movement:** a single target change animates as a 0.65 s tween with `cubic-bezier(0.45, 0, 0.25, 1)` (gentle start, gentle stop), no snappy spring. Pointer-triggered retargets are rate-limited to one every 320 ms. Press/click/focus/keyboard triggers may retarget immediately and always follow the same smooth tween.
 - **Impossible by construction:** `pointerdown`, `click`, `focus`, Enter, and Space never call `onYes`. Keyboard focus and activation only cause another smooth dodge.
@@ -92,6 +93,14 @@ Mobile stacks these grids into a single centered column. Page shell: logo-only h
 - **Caption:** after the first dodge, a single quiet line appears in reserved space under the buttons: "El “No” se escapa solito."
 
 ## Screen blueprints
+
+### 0. Letter envelope modal (first entry)
+
+- Portaled to `document.body` at `z-[90]` (above the evader at `z-[60]`) over `bg-ink/45 backdrop-blur-md`. Focus trapped; Esc closes; backdrop click does not close.
+- **Closed stage:** centered pink envelope (19 rem mobile / 22 rem desktop, 1.42:1), soft cata glow, rounded 1.75 rem. Gradient blush body with a folded pocket (clip-path V and a white highlight line), deeper pink triangular flap with a 3D `rotateX` opening, and a round `cata → berry` heart seal. Lower front: "Para Catalina" in Fraunces bold italic berry and the uppercase hint "Toca para abrir". Whole envelope is one button ("Abrir carta para Catalina"); hover lifts/tilts slightly.
+- **Opening:** tapping sets `Abriendo…`, disables the button, fades/scales the seal out and rotates the flap up (-165°) over 0.62 s; after 680 ms (40 ms under reduced motion) the envelope cross-fades to the letter card.
+- **Letter stage:** cream paper card `#FFFDF9`, max-w-2xl, rounded 2 rem, shadow-glow. Header strip (petal → white → lilac) with heart + "Para Catalina" and a 44 px close button. Scrollable body shows the original message verbatim: "Hola Catalina," in Fraunces 2–2.35 rem, paragraphs at 15–16 px with relaxed leading, highlighted `dulceyemmanuel` and `3217089486`, the URL `https://forcata.vercel.app/` as an inline berry underlined button that closes the letter, the "Pdt:" line in a soft petal note, and the signature "Emmanuel" in italic Fraunces berry (no trailing quote). Footer strip with full-width primary "Abrir la invitación".
+- On mobile the card stays inside the viewport; only the letter body scrolls (max height `calc(100dvh - 15rem)`). Under reduced motion all transitions are instant and the delay is 40 ms.
 
 ### 1. Invitation
 

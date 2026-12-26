@@ -24,6 +24,7 @@ const EVADER_TRANSITION = { duration: 0.65, ease: [0.45, 0, 0.25, 1] } as const;
 const EVADE_COOLDOWN_MS = 320;
 
 export interface EvaderButtonProps {
+  readonly active?: boolean;
   readonly avoidRef?: RefObject<HTMLElement | null>;
   readonly onDodge?: (count: number) => void;
 }
@@ -36,7 +37,7 @@ function pointOf(event: { clientX: number; clientY: number }): Point {
   return { x: event.clientX, y: event.clientY };
 }
 
-export function EvaderButton({ avoidRef, onDodge }: EvaderButtonProps) {
+export function EvaderButton({ active = true, avoidRef, onDodge }: EvaderButtonProps) {
   const placeholderRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<Rect | null>(null);
   const hasEvadedRef = useRef(false);
@@ -108,6 +109,17 @@ export function EvaderButton({ avoidRef, onDodge }: EvaderButtonProps) {
     };
   }, [syncWithPlaceholder]);
 
+  useEffect(() => {
+    if (!active) {
+      return;
+    }
+
+    hasEvadedRef.current = false;
+    lastEvadeAtRef.current = 0;
+    dodgeCountRef.current = 0;
+    syncWithPlaceholder();
+  }, [active, syncWithPlaceholder]);
+
   const moveAway = useCallback(
     (pointer: Point, force = false) => {
       const current = boxRef.current;
@@ -158,7 +170,15 @@ export function EvaderButton({ avoidRef, onDodge }: EvaderButtonProps) {
   }, [moveAway]);
 
   useEffect(() => {
+    if (!active) {
+      return;
+    }
+
     const handlePointerMove = (event: PointerEvent) => {
+      if (event.pointerType && event.pointerType !== 'mouse') {
+        return;
+      }
+
       const current = boxRef.current;
       if (!current) {
         return;
@@ -173,20 +193,29 @@ export function EvaderButton({ avoidRef, onDodge }: EvaderButtonProps) {
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     return () => window.removeEventListener('pointermove', handlePointerMove);
-  }, [moveAway]);
+  }, [active, moveAway]);
 
   const handlePointerEnter = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (!active || (event.pointerType && event.pointerType !== 'mouse')) {
+      return;
+    }
     lastPointerAtRef.current = Date.now();
     moveAway(pointOf(event));
   };
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (!active) {
+      return;
+    }
     lastPointerAtRef.current = Date.now();
     event.preventDefault();
     moveAway(pointOf(event), true);
   };
 
   const handleClick = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    if (!active) {
+      return;
+    }
     event.preventDefault();
     lastPointerAtRef.current = Date.now();
     if (event.detail === 0) {
@@ -197,6 +226,10 @@ export function EvaderButton({ avoidRef, onDodge }: EvaderButtonProps) {
   };
 
   const handleFocus = (event: ReactFocusEvent<HTMLButtonElement>) => {
+    if (!active) {
+      return;
+    }
+
     let keyboardFocus: boolean;
     try {
       keyboardFocus = event.currentTarget.matches(':focus-visible');
@@ -210,6 +243,10 @@ export function EvaderButton({ avoidRef, onDodge }: EvaderButtonProps) {
   };
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
+    if (!active) {
+      return;
+    }
+
     if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
       event.preventDefault();
       event.stopPropagation();
@@ -231,7 +268,7 @@ export function EvaderButton({ avoidRef, onDodge }: EvaderButtonProps) {
   return (
     <>
       {placeholder}
-      {box
+      {active && box
         ? createPortal(
             <motion.button
               type="button"

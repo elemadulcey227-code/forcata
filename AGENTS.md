@@ -63,6 +63,7 @@ Keep React components thin: derive display data from domain classes and pass cal
 - Notification is triggered only when the plan is complete and valid. Never notify on partial drafts.
 - The "No" button of the first screen has no success path: every pointer, touch, keyboard, and click path evades and never advances.
 - "No" starts beside "Sí" at the same size. It must not move while Cata hovers "Sí": the threat trigger is 8 px from No's edge. Movement is a 0.65 s ease-in-out glide with a 320 ms pointer-trigger cooldown, never a snap.
+- Every entry opens with the animated envelope letter modal (`LetterModal`, portaled to body at `z-[90]` so it is above the evader button). The letter must show the original message verbatim and end with the signature "Emmanuel" — no trailing quote. "Abrir la invitación" closes it.
 - Every screen change resets scroll to the top (`window.scrollTo(0, 0)`).
 
 ## Environment

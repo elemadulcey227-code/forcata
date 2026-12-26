@@ -1,6 +1,6 @@
 # ForCata
 
-A single-page, Spanish-language date invitation for Cata. It pairs a polished, mobile-first React experience with a small server-side notification pipeline: when Cata reaches the final plan, the app sends the answers to a Vercel Function, which forwards a compact four-field payload to n8n, which sends the summary to Telegram.
+A single-page, Spanish-language date invitation for Cata. The visit opens with an animated pink envelope holding a personal letter; once she opens it, the invitation flow begins. It pairs a polished, mobile-first React experience with a small server-side notification pipeline: when Cata reaches the final plan, the app sends the answers to a Vercel Function, which forwards a compact four-field payload to n8n, which sends the summary to Telegram.
 
 **Live:** [forcata.vercel.app](https://forcata.vercel.app)
 
@@ -28,6 +28,7 @@ A single-page, Spanish-language date invitation for Cata. It pairs a polished, m
 
 | Step | Screen | What happens |
 |------|--------|--------------|
+| 0 | **The letter** | On entry, a modal over the blurred site shows a pink envelope sealed with a heart and labeled "Para Catalina · Toca para abrir". Tapping it lifts the flap, then reveals the original letter on a cream paper card (scrollable, with a "Para Catalina" header, close button, and "Abrir la invitación" CTA). The signature reads simply "Emmanuel". Esc or the inline `https://forcata.vercel.app/` link also closes it. |
 | 1 | **Invitation** | "¿Te gustaría salir conmigo?" with a heart **Sí** and a broken-heart **No**. Both start side by side at the same size. Hovering Sí does nothing; when the pointer reaches No, taps it, focuses it, or tries to activate it, No glides away smoothly and never advances the flow. After the first dodge: "El “No” se escapa solito." |
 | 2 | **Confirmation** | 😭, "¿De verdad dijiste que sí?", and a centered **Obvio sí** button. |
 | 3 | **Schedule** | "¿Cuándo tienes tiempo libre?" - "Tú eliges el día y la hora; yo me encargo del resto." A centered custom date field showing a compact Spanish date (`19 dic 2026`) over a transparent native date input for the OS picker, plus one compact Apple-Calendar-style time row (hour `1–12`, minutes every 5, `a. m./p. m.`) prefilled at `7:00 p. m.`, with live preview. |
@@ -39,6 +40,8 @@ A single-page, Spanish-language date invitation for Cata. It pairs a polished, m
 
 Other details:
 
+- The letter modal is portaled to `document.body` at `z-[90]` so the evader "No" button (also portaled, `z-[60]`) can never paint above it. Focus is trapped, Esc closes, and the body does not scroll behind the overlay.
+- The evader is **inert while the letter is open** (its portal is not rendered and its pointer listener is off) and resets to its home slot beside Sí when the letter closes. On touch devices, scrolling or swiping near No does not move it; it only reacts to an actual press/tap on No. Mouse proximity (within 8 px) still triggers the glide on desktop.
 - The WhatsApp CTA appears only after the notification is delivered (`sent`); while `sending` or `queued` the final screen shows only the delivery status line. The link uses `target="_blank"` with `rel="noopener noreferrer"`.
 - Copy is Spanish (warm, neutral Colombian Spanish); identifiers and docs are English.
 - No step guide, progress bar, filler subtitles, or food descriptions.
@@ -177,7 +180,7 @@ Node type versions are kept conservative (Webhook v2 / Telegram v1.2) so the fil
 | Client state | React hooks + a screen state machine in `src/App.tsx` |
 | Backend | Self-contained Vercel Node Function (`api/notify.ts`, Node 24) |
 | Automation | n8n Webhook → Telegram |
-| Tests | Vitest 5, Testing Library, jsdom, user-event — 71 tests |
+| Tests | Vitest 5, Testing Library, jsdom, user-event — 72 tests |
 | Package manager | pnpm 10 (`packageManager: pnpm@10.33.4`, `pnpm-lock.yaml`) |
 
 ---
@@ -194,7 +197,7 @@ Node type versions are kept conservative (Webhook v2 / Telegram v1.2) so the fil
 ```bash
 pnpm install
 pnpm dev           # Vite dev server at http://localhost:5173
-pnpm test          # 71 Vitest tests
+pnpm test          # 72 Vitest tests
 pnpm lint
 pnpm typecheck
 pnpm build
@@ -218,7 +221,7 @@ Never prefix these with `VITE_`. Only `api/notify.ts` reads them.
 
 ## Testing and QA
 
-`pnpm verify` is the single quality gate: ESLint, `tsc --noEmit`, Vitest (71 tests), and the production Vite build.
+`pnpm verify` is the single quality gate: ESLint, `tsc --noEmit`, Vitest (72 tests), and the production Vite build.
 
 | Suite | Environment | Coverage |
 |-------|-------------|----------|
@@ -226,7 +229,7 @@ Never prefix these with `VITE_`. Only `api/notify.ts` reads them.
 | `tests/evasion.test.ts` | node | Threat radius, viewport clamping, avoid-Sí logic, corner/tiny-viewport escapes |
 | `tests/notifier.test.ts` | node | Outbox send/clear, retryable failures, concurrent enqueue, storage fallback, retryable vs non-retryable HTTP classification, discard-and-continue |
 | `tests/api-notify.test.ts` | node | 405/400/413/502/503/200, exact four-field forwarding, morning/evening time markers, secret header, retired routine rejection, malformed body handling, no URL leakage in logs |
-| `tests/flow.test.tsx` | jsdom | Both end-to-end branches (direct and training), No never advances, removed copy absent, schedule validation + live preview, disabled food CTA, modal focus/Esc, A/B routines incl. Upper Body B, final copy, success message + WhatsApp link (`href`, `target`, `rel`) shown only when sent, queued fallback |
+| `tests/flow.test.tsx` | jsdom | Opening envelope modal + full original letter text + signature; both end-to-end branches (direct and training), No never advances, removed copy absent, schedule validation + live preview, disabled food CTA, modal focus/Esc, A/B routines incl. Upper Body B, final copy, success message + WhatsApp link (`href`, `target`, `rel`) shown only when sent, queued fallback |
 
 Manual browser QA performed during development (temporary headless-Chrome scripts, not committed): desktop 1440×900, mobile 360×780 and 320×640; initial Sí/No size and row check; hover-Sí does not move No; gradual No glide; touch dodge; compact time selects; no horizontal overflow; scroll reset; date input bounded inside the card; final flow against the real n8n webhook and a simulated stale outbox entry.
 
@@ -259,6 +262,7 @@ Manual browser QA performed during development (temporary headless-Chrome script
 │  │  ├─ icons/                        Heart, FoodArt, InvitationHeart, RoutineIcon
 │  │  ├─ ui/                           Button, Logo, BackgroundDecor, motion, CelebrationConfetti
 │  │  ├─ TimePicker.tsx                Compact native-select time row
+│  │  ├─ LetterModal.tsx               Animated envelope + original letter modal
 │  │  ├─ TrainingPromptModal.tsx       Accessible dialog
 │  │  ├─ RoutineCard.tsx               Horizontal routine card
 │  │  ├─ ExerciseItem.tsx              Accordion + completion toggle

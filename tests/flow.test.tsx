@@ -100,11 +100,54 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+async function enterInvitation(user: ReturnType<typeof userEvent.setup>) {
+  const openEnvelope = await screen.findByRole('button', { name: 'Abrir carta para Catalina' });
+  await user.click(openEnvelope);
+  await screen.findByRole('heading', { name: 'Hola Catalina,' });
+  await user.click(screen.getByRole('button', { name: /Abrir la invitación/ }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+}
+
 describe('ForCata flow', () => {
+  it('opens with a letter envelope modal, shows the original message, and continues to the invitation', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const dialog = await screen.findByRole('dialog', { name: 'Carta para Catalina' });
+    const envelope = screen.getByRole('button', { name: 'Abrir carta para Catalina' });
+    expect(envelope).toHaveFocus();
+    expect(dialog).toHaveTextContent('Toca para abrir');
+    expect(screen.queryByRole('button', { name: 'No' })).not.toBeInTheDocument();
+
+    await user.click(envelope);
+    expect(await screen.findByRole('heading', { name: 'Hola Catalina,' })).toBeInTheDocument();
+
+    const snippets = [
+      'Gracias por tomar la iniciativa y poner en tu historia de Instagram la opción de que prácticamente cualquier persona te deje un mensaje. Ojalá que este no lo percibas como uno más.',
+      'La primera vez que te vi fue en el gym del ITM, hace 5 meses más o menos. De verdad que me causaste un “Wow”.',
+      'No quiero caer en lo típico y llenarte de elogios diciéndote lo atractiva que eres, más bien, me gustaría mucho descubrir a la verdadera Catalina. La que va más allá de las redes sociales.',
+      'No me conoces, una vez cruzamos palabras en los lockers pero quizá no te acuerdas, y ojalá no te tomes esto como una estafa o algo parecido porque no lo es hahaha. Solo quise que supieras que me interesas como persona y ojalá me des la oportunidad de conocerte.',
+      'Tienes todo tu derecho de mirar quién soy, mi ig es dulceyemmanuel. En caso de que te guste esta carta me puedes escribir a la hora que quieras: 3217089486.',
+      'Quiero dejarte esta sorpresa hecha solo para ti por si algún día te animas a salir: https://forcata.vercel.app/',
+      'Pdt: Si decides no hacer nada lo entenderé y no hay ningún problema.',
+    ];
+    for (const snippet of snippets) {
+      expect(dialog).toHaveTextContent(snippet);
+    }
+    expect(screen.getByText('Emmanuel')).toHaveTextContent(/^Emmanuel$/);
+    expect(screen.getByRole('button', { name: 'https://forcata.vercel.app/' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Abrir la invitación/ }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByRole('heading', { name: '¿Te gustaría salir conmigo?' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'No' })).toBeInTheDocument();
+  });
+
   it('shows only the question on the invitation and never advances from the No button', async () => {
     const fetchMock = mockFetchSuccess();
     const user = userEvent.setup();
     render(<App />);
+    await enterInvitation(user);
 
     expect(screen.getByRole('heading', { name: '¿Te gustaría salir conmigo?' })).toBeInTheDocument();
     expect(screen.queryByText('Una pregunta importante')).not.toBeInTheDocument();
@@ -115,6 +158,16 @@ describe('ForCata flow', () => {
 
     const noButton = screen.getByRole('button', { name: 'No' });
     const initialTransform = noButton.style.transform;
+
+    const touchMove = new Event('pointermove');
+    Object.defineProperties(touchMove, {
+      clientX: { value: 430 },
+      clientY: { value: 340 },
+      pointerType: { value: 'touch' },
+    });
+    fireEvent(window, touchMove);
+    expect(noButton.style.transform).toBe(initialTransform);
+    expect(screen.queryByText('El “No” se escapa solito.')).not.toBeInTheDocument();
 
     fireEvent(window, new MouseEvent('pointermove', { clientX: 430, clientY: 340 }));
     expect(await screen.findByText('El “No” se escapa solito.')).toBeInTheDocument();
@@ -141,6 +194,7 @@ describe('ForCata flow', () => {
     const user = userEvent.setup();
     const dateIso = futureIsoDate(7);
     render(<App />);
+    await enterInvitation(user);
 
     await answerInvitationAndConfirm(user);
 
@@ -230,6 +284,7 @@ describe('ForCata flow', () => {
     const user = userEvent.setup();
     const dateIso = futureIsoDate(10);
     render(<App />);
+    await enterInvitation(user);
 
     await answerInvitationAndConfirm(user);
     await fillScheduleAndContinue(user, dateIso, '08:15');
@@ -327,6 +382,7 @@ describe('ForCata flow', () => {
     const user = userEvent.setup();
     const dateIso = futureIsoDate(4);
     render(<App />);
+    await enterInvitation(user);
 
     await answerInvitationAndConfirm(user);
     await fillScheduleAndContinue(user, dateIso, '18:00');
